@@ -13,6 +13,14 @@ public class WorkoutSet : Entity<int>
 
 	private WorkoutSet() { }
 
+	public WorkoutSet(int setNumber, float load, int reps, SetType type)
+	{
+		SetNumber = setNumber;
+		Load = load;
+		Reps = reps;
+		Type = type;
+	}
+
 	public WorkoutSet(int workoutLogId, int setNumber, float load, int reps, SetType type)
 	{
 		WorkoutLogId = workoutLogId;

@@ -1,6 +1,19 @@
 @GymTracker_HostAddress = http://localhost:5221
 
-GET {{GymTracker_HostAddress}}/weatherforecast/
+GET {{GymTracker_HostAddress}}/api/exercises
 Accept: application/json
 
 ###
+
+POST {{GymTracker_HostAddress}}/api/exercises
+Content-Type: application/json
+
+{
+  "name": "Bench Press",
+  "muscleGroup": 1
+}
+
+###
+
+GET {{GymTracker_HostAddress}}/api/workoutlogs/stats
+Accept: application/json

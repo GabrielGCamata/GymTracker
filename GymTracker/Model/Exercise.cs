@@ -8,7 +8,10 @@ public class Exercise : Entity<int>
 	public MuscleGroup MuscleGroup { get; private set; }
 	public ICollection<WorkoutLog> WorkoutLogs { get; private set; } = [];
 
-	private Exercise() { }
+	private Exercise()
+	{
+		Name = string.Empty;
+	}
 
 	public Exercise(string name, MuscleGroup muscleGroup)
 	{

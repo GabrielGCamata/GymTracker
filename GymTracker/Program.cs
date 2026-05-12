@@ -1,6 +1,12 @@
 using GymTracker.Data;
-using GymTracker.Interfaces.Services;
-using GymTracker.Services;
+using GymTracker.Application.Abstractions;
+using GymTracker.Application.Commands.Exercises;
+using GymTracker.Application.Commands.WorkoutLogs;
+using GymTracker.Application.Queries.Exercises;
+using GymTracker.Application.Queries.WorkoutLogs;
+using GymTracker.Application.Abstractions.Repositories;
+using GymTracker.Dtos;
+using GymTracker.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymTracker;
@@ -18,12 +24,29 @@ public class Program
 
 		// Database
 		builder.Services.AddDbContext<AppDbContext>(options =>
-			options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")
-				?? "Data Source=gymtracker.db"));
+			options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+		builder.Services.AddSingleton<IDbConnectionFactory, PostgresConnectionFactory>();
+		builder.Services.AddScoped<IExerciseReadRepository, ExerciseReadRepository>();
+		builder.Services.AddScoped<IExerciseWriteRepository, ExerciseWriteRepository>();
+		builder.Services.AddScoped<IWorkoutLogReadRepository, WorkoutLogReadRepository>();
+		builder.Services.AddScoped<IWorkoutLogWriteRepository, WorkoutLogWriteRepository>();
 
-		// Services
-		builder.Services.AddScoped<IExerciseService, ExerciseService>();
-		builder.Services.AddScoped<IWorkoutLogService, WorkoutLogService>();
+		// CQRS - write side
+		builder.Services.AddScoped<ICommandHandler<CreateExerciseCommand, int>, CreateExerciseCommandHandler>();
+		builder.Services.AddScoped<ICommandHandler<UpdateExerciseCommand, bool>, UpdateExerciseCommandHandler>();
+		builder.Services.AddScoped<ICommandHandler<DeleteExerciseCommand, bool>, DeleteExerciseCommandHandler>();
+		builder.Services.AddScoped<ICommandHandler<CreateWorkoutLogCommand, int>, CreateWorkoutLogCommandHandler>();
+		builder.Services.AddScoped<ICommandHandler<DeleteWorkoutLogCommand, bool>, DeleteWorkoutLogCommandHandler>();
+
+		// CQRS - read side
+		builder.Services.AddScoped<IQueryHandler<GetAllExercisesQuery, IEnumerable<ExerciseDto>>, GetAllExercisesQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetExerciseByIdQuery, ExerciseDto?>, GetExerciseByIdQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetAllWorkoutLogsQuery, IEnumerable<WorkoutLogDto>>, GetAllWorkoutLogsQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetWorkoutLogByIdQuery, WorkoutLogDto?>, GetWorkoutLogByIdQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetWorkoutLogsByExerciseQuery, IEnumerable<WorkoutLogDto>>, GetWorkoutLogsByExerciseQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetWorkoutLogsByDateRangeQuery, IEnumerable<WorkoutLogDto>>, GetWorkoutLogsByDateRangeQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetWorkoutStatsQuery, WorkoutStatsDto>, GetWorkoutStatsQueryHandler>();
+		builder.Services.AddScoped<IQueryHandler<GetExerciseProgressQuery, IEnumerable<ExerciseProgressDto>>, GetExerciseProgressQueryHandler>();
 
 		// CORS
 		builder.Services.AddCors(options =>
@@ -49,11 +72,6 @@ public class Program
 		app.UseAuthorization();
 
 		app.MapControllers();
-
-		using (var scope = app.Services.CreateScope())
-		{
-			var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-		}
 
 		app.Run();
 		return Task.CompletedTask;
