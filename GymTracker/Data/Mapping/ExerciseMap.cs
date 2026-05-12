@@ -10,7 +10,8 @@ internal sealed class ExerciseMap : IEntityTypeConfiguration<Exercise>
 	{
 		builder.HasKey(e => e.Id);
 		builder.Property(e => e.Name).IsRequired().HasMaxLength(100);
-		builder.Property(e => e.MuscleGroup).IsRequired().HasMaxLength(50);
+		builder.Property(e => e.MuscleGroup).IsRequired();
+		builder.Property(e => e.CreatedAt).HasColumnType("timestamp without time zone");
 		builder.HasIndex(e => e.Name);
 	}
 }
